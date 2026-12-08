@@ -1,0 +1,142 @@
+# DEMONIO — individual button callbacks
+# This is a reference copy, not a standalone script. The complete implementation is in res://scripts/ui/demonio_ui.gd.
+# These callbacks share helper functions and data in that script. Install the patch or full project; don't attach this text as a separate script.
+
+# HOME BUTTON 1 — Start
+func _on_start_pressed() -> void:
+	_play_click()
+	var username := _name_field.text.strip_edges()
+	if username.is_empty():
+		_message.text = "Please enter your player name."
+		return
+	profile_name = username
+	if not profiles.has(username):
+		profiles[username] = {"unlocked": 1, "scores": {}}
+	_save_data()
+	show_level_select()
+
+# HOME BUTTON 2 — Settings
+func _on_settings_pressed() -> void:
+	_play_click()
+	show_settings()
+
+# HOME BUTTON 3 — Leaderboard
+func _on_leaderboard_pressed() -> void:
+	_play_click()
+	show_leaderboard()
+
+# HOME BUTTON 4 — Exit
+func _on_exit_pressed() -> void:
+	_play_click()
+	_save_data()
+	get_tree().quit()
+
+# LEVEL SELECT BUTTONS 1–12 — each button binds its original level index.
+func _on_level_pressed(index: int) -> void:
+	if index < 0 or index >= level_names.size() or index >= get_unlocked_level():
+		return
+	_play_click()
+	start_level_requested.emit(index)
+
+# LEVEL SELECT — Back
+func _on_level_select_back_pressed() -> void:
+	_play_click()
+	show_home()
+
+# GAMEPLAY BUTTON 1 — Back
+func _on_game_back_pressed() -> void:
+	_play_click()
+	get_tree().paused = false
+	back_to_levels_requested.emit()
+
+# GAMEPLAY BUTTON 2 — Pause
+func _on_pause_pressed() -> void:
+	_play_click()
+	get_tree().paused = true
+	show_pause()
+
+# GAMEPLAY BUTTON 3 — Restart
+func _on_restart_pressed() -> void:
+	_play_click()
+	get_tree().paused = false
+	restart_requested.emit()
+
+# PAUSE BUTTON 1 — Resume
+func _on_resume_pressed() -> void:
+	_play_click()
+	show_gameplay()
+	get_tree().paused = false
+
+# PAUSE BUTTON 2 — Play Again
+func _on_play_again_pressed() -> void:
+	_on_restart_pressed()
+
+# PAUSE BUTTON 3 — Back
+func _on_pause_back_pressed() -> void:
+	_on_game_back_pressed()
+
+# SETTINGS CONTROL 1 — Sound on/off
+func _on_sound_toggled(enabled: bool) -> void:
+	sound_enabled = enabled
+	_apply_audio()
+	_play_click()
+	_save_data()
+
+# SETTINGS CONTROL 2 — Music on/off
+func _on_music_toggled(enabled: bool) -> void:
+	music_enabled = enabled
+	_volume.editable = enabled
+	_apply_audio()
+	_play_click()
+	_save_data()
+
+# SETTINGS CONTROL 3 — Music volume
+func _on_music_volume_changed(value: float) -> void:
+	music_volume = value / 100.0
+	_volume_label.text = "Music Volume: %d%%" % roundi(value)
+	_apply_audio()
+	_save_data()
+
+# SETTINGS BUTTON 4 — Back
+func _on_settings_back_pressed() -> void:
+	_play_click()
+	_save_data()
+	show_home()
+
+# LEADERBOARD — Back
+func _on_leaderboard_back_pressed() -> void:
+	_play_click()
+	show_home()
+
+# Gameplay integration (in scripts/game.gd)
+
+# LEVEL SELECT — load the original level by its original index.
+func _start_selected_level(index: int) -> void:
+	if index < 0 or index >= _levels.size():
+		return
+	if index >= int(_menu.call("get_unlocked_level")):
+		return
+	_playing = true
+	_run_deaths = 0
+	_run_seconds = 0.0
+	$HUD.show()
+	_menu.call("show_gameplay")
+	_load_level(index)
+
+# GAMEPLAY RESTART / PLAY AGAIN — rebuild the same original level.
+func _restart_from_ui() -> void:
+	if not _playing:
+		return
+	_run_deaths += 1
+	_menu.call("show_gameplay")
+	_load_level(_index)
+
+# GAMEPLAY BACK — remove only the active level instance.
+func _return_to_level_select() -> void:
+	_playing = false
+	_run_serial += 1
+	_pending.clear()
+	_busy = false
+	_clear_current_level()
+	$HUD.hide()
+	_menu.call("show_level_select")

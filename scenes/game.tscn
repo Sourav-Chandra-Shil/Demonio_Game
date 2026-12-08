@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://fqmjbkxtlbxc"]
+
+[ext_resource type="Script" uid="uid://cjrafu070t6n" path="res://scripts/game.gd" id="1_game"]
+
+[node name="Game" type="Node2D" unique_id=861879897]
+script = ExtResource("1_game")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=432911578]
+position = Vector2(640, 360)
+
+[node name="BgLayer" type="CanvasLayer" parent="." unique_id=2122551604]
+layer = -10
+
+[node name="Background" type="TextureRect" parent="BgLayer" unique_id=1179013322]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Overlay" type="ColorRect" parent="BgLayer" unique_id=1641704121]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.52, 0.6, 0.65, 1)
+
+[node name="Level" type="Node2D" parent="." unique_id=1184828478]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1138591482]
+
+[node name="LevelLabel" type="Label" parent="HUD" unique_id=131436730]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 1260.0
+offset_bottom = 56.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Level 1 / 12"
+
+[node name="HintLabel" type="Label" parent="HUD" unique_id=340883055]
+offset_left = 20.0
+offset_top = 58.0
+offset_right = 1260.0
+offset_bottom = 88.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "A / D or arrows to move   -   Space to jump   -   R to restart level"
+
+[node name="WinLabel" type="Label" parent="HUD" unique_id=169809983]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -70.0
+offset_right = 280.0
+offset_bottom = 50.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 60
+text = "YOU WIN!"
+horizontal_alignment = 1
+vertical_alignment = 1
